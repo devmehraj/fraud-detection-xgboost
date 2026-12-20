@@ -1,0 +1,44 @@
+{
+  "model_name": "paysim-fraud-xgboost",
+  "created_at": "2026-12-20T20:11:51.181687+00:00",
+  "features": [
+    "amount",
+    "oldbalanceOrg",
+    "newbalanceOrig",
+    "oldbalanceDest",
+    "newbalanceDest",
+    "errorBalanceOrig",
+    "errorBalanceDest",
+    "is_transfer",
+    "hour"
+  ],
+  "threshold": 0.9974510073661804,
+  "threshold_strategy": "max F1 on validation set",
+  "allowed_types": [
+    "TRANSFER",
+    "CASH_OUT"
+  ],
+  "best_iteration": 122,
+  "scale_pos_weight": 336.3062094155844,
+  "test_metrics": {
+    "Accuracy": 0.9997599633267278,
+    "Precision": 0.9718574108818011,
+    "Recall": 0.9464068209500609,
+    "PR-AUC": 0.9944410776133464
+  },
+  "baseline_metrics": {
+    "Accuracy": 0.9970365397179479,
+    "Precision": 0.0,
+    "Recall": 0.0,
+    "PR-AUC": 0.002963460282052115
+  },
+  "data": {
+    "dataset": "PaySim (Kaggle ealaxi/paysim1)",
+    "split": "stratified random 60/20/20, seed 42"
+  },
+  "versions": {
+    "xgboost": "2.1.4",
+    "scikit-learn": "1.6.1",
+    "pandas": "2.3.3"
+  }
+}

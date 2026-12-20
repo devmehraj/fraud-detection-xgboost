@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# Data (PaySim CSV is ~470 MB, over GitHub's 100 MB file limit)
+data/*.csv
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+.env
