@@ -45,8 +45,42 @@ pip install -r requirements.txt
 ### Get the data
 
 The dataset is not in the repository because it is too large for GitHub (~470 MB).
-Download it from Kaggle ([ealaxi/paysim1](https://www.kaggle.com/datasets/ealaxi/paysim1))
-and save the CSV as `data/paysim.csv`.
+
+1. Go to **https://www.kaggle.com/datasets/ealaxi/paysim1** (you need a free Kaggle account).
+2. Click **Download** and unzip the file.
+3. Rename the CSV (`PS_20174392719_1491204439457_log.csv`) to `paysim.csv` and put it in `data/`.
+
+Or download it with the Kaggle CLI:
+
+```bash
+pip install kaggle   # needs an API token in ~/.kaggle/kaggle.json
+kaggle datasets download -d ealaxi/paysim1 -p data --unzip
+mv data/PS_*.csv data/paysim.csv
+```
+
+**About the data:** PaySim is a synthetic dataset of about 6.36 million mobile-money transactions,
+generated from real transaction logs of an African mobile-money service. Each `step` is one hour
+of simulated time (744 steps, about 30 days). The label is `isFraud`.
+
+## Key concepts
+
+| Concept | What it is | How it's used here |
+|---|---|---|
+| **Class imbalance** | One class is much rarer than the other | Fraud is about 0.13% of rows. Plain accuracy is useless, so the model is judged on precision, recall and PR-AUC. |
+| **EDA (exploratory data analysis)** | Studying the data before modelling | Showed that fraud only occurs in `TRANSFER` and `CASH_OUT` and usually empties the sender's account |
+| **Feature engineering** | Building new inputs from raw columns | `errorBalanceOrig` / `errorBalanceDest` capture money that doesn't add up; `hour` comes from `step` |
+| **Gradient boosting (XGBoost)** | An ensemble of decision trees, each one correcting the errors of the trees before it | The classifier itself |
+| **`scale_pos_weight`** | XGBoost's weight on the positive (fraud) class | Set to legit / fraud count (about 336) so the rare fraud cases count more |
+| **Train / validation / test split** | Separate data for fitting, tuning and final scoring | 60/20/20, stratified so every split has the same fraud rate |
+| **Stratified sampling** | Keeping class proportions equal in every split | Without it, a split could end up with very few fraud cases |
+| **Early stopping** | Stop adding trees once the validation score stops improving | Stops after 30 rounds without improvement; the best iteration was 122 |
+| **Precision / Recall / F1** | Precision: of the flagged rows, how many were fraud. Recall: of the frauds, how many were caught. F1: their harmonic mean | The main evaluation metrics |
+| **PR-AUC** | Area under the precision-recall curve; works well on imbalanced data | Used both for early stopping and for evaluation |
+| **Threshold tuning** | Choosing the probability cutoff instead of the default 0.5 | Picked as the cutoff with the best F1 on the validation set (about 0.997) |
+| **Baseline model** | The simplest possible reference | Always predicts "not fraud"; shows why accuracy is misleading here |
+| **SHAP explanations** | How much each feature added to a single prediction | Every API response includes its top 3 reasons |
+| **Model serving (FastAPI)** | Making the model available over HTTP | The `/predict` endpoint, with request validation by Pydantic |
+| **Vertex AI custom container** | Google Cloud's conventions for hosting your own model server | Port and routes are read from the `AIP_*` environment variables |
 
 ## How the model works
 
